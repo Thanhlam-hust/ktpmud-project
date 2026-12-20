@@ -1,9 +1,22 @@
-# Lamsu — Hệ thống Quản lý Chuỗi Nhà hàng (`chuoi_nha_hang_173820_n50`)
+# CS-25: Lamsu — Hệ thống Quản lý Chuỗi Nhà hàng (`quan_ly_nha_hang_173820_n50`)
 
 > Nền tảng quản lý vận hành chuỗi nhà hàng đa chi nhánh kết hợp ứng dụng đa nền tảng Flutter (Quản trị, Quản lý, Nhân viên, Máy tính bảng tại bàn — Guest Tablet) và máy chủ RESTful API Node.js/Express + MongoDB, số hóa khép kín từ đón khách, gọi món tại bàn, điều phối bếp (KDS) đến thanh toán VietQR và báo cáo doanh thu.
 
+- **Case study:** `CS-25` (`quan_ly_nha_hang`) — Nhóm `173820_n50`
+- **LIVE WEB APP (Vercel):** https://lamsu-app.vercel.app/
+- **VIDEO DEMO:** https://drive.google.com/file/d/1Lzhunrs_JakZy2AiuVhgK7cdadi0SS6O/view?usp=drive_link
 
-**VIDEO DEMO**: https://drive.google.com/file/d/1Lzhunrs_JakZy2AiuVhgK7cdadi0SS6O/view?usp=drive_link
+### Tài khoản Demo (4 vai trò chính — dữ liệu mẫu synthetic, 0 PII)
+
+Hệ thống tại https://lamsu-app.vercel.app/ đã được nạp sẵn dữ liệu mẫu (2 chi nhánh `CN01`/`CN02`, 5 nhân sự, 6 bàn ăn, 8 món ăn, 3 đơn đã thanh toán hiển thị trên Dashboard KPI và 1 bàn đang phục vụ đồng bộ lên Tablet `table_01`) để giảng viên và nhóm review chéo trải nghiệm ngay không cần tạo lại dữ liệu từ đầu:
+
+| Vai trò | Tên đăng nhập (Email / Username) | Mật khẩu | Phạm vi kiểm thử nhanh |
+|---|---|---|---|
+| **Quản trị viên chuỗi (`admin`)** | `admin@gmail.com` | `123456` | Quản lý toàn chuỗi, chi nhánh, nhân sự, thực đơn, xem Dashboard KPI & so sánh chi nhánh |
+
+| **Quản lý chi nhánh (`manager`)** | `manager1@gmail.com` | `123456` | Quản lý chi nhánh `CN01`, sơ đồ bàn (Check-in/Đặt bàn/Check-out), nhân sự cơ sở & KPI cơ sở |
+|
+| **Máy tính bảng tại bàn (`guest`)** | `table01` | `123456` | Trải nghiệm Guest Tablet Bàn 01 (`CN01`): xem lời chào khách, duyệt thực đơn, gọi/gọi thêm món & quét mã VietQR |
 
 
 
@@ -98,9 +111,8 @@ flutter run
 ```
 
 **Dữ liệu / tài khoản mẫu (synthetic — không chứa PII thật):**
-- Khởi tạo tài khoản quản trị viên đầu tiên (Admin root) bằng `POST /api/auth/register` (không gửi header `Authorization`):
-  - `email`: `admin.demo@lamsu.local` · `password`: `DemoPass123!` · `displayName`: `Admin Demo`
-- Sau khi đăng nhập Admin, tạo chi nhánh (`POST /api/branch`), tạo bàn ăn (`POST /api/table`) và cấp tài khoản synthetic cho Quản lý (`manager.cn1@lamsu.local`), Nhân viên (`staff.cn1@lamsu.local`) và Máy tính bảng bàn (`username: table_01`, `role: guest`, gắn `tableId` + `branchId`).
+- Sử dụng trực tiếp 4 tài khoản demo ở bảng **Tài khoản Demo** đầu README (`admin.demo@lamsu.local`, `manager.cn1@lamsu.local`, `staff.cn1@lamsu.local`, `table_01`).
+- Nếu chạy trên môi trường MongoDB trống cục bộ, khởi tạo Admin root qua `POST /api/auth/register` hoặc chạy script nạp dữ liệu mẫu qua REST API (gồm 2 chi nhánh, 4 tài khoản 4 vai trò, 5 nhân sự, 6 bàn, 8 món ăn và 4 đơn hàng mẫu).
 
 **Kịch bản sử dụng chính (End-to-End):**
 1. **Tiếp đón khách & đồng bộ Tablet bàn (UC-01):** Đăng nhập `manager` hoặc `staff` → mở màn hình *Sơ đồ bàn* → chọn bàn trống (`available`) → bấm *Check-in*, nhập tên khách và số người → hệ thống chuyển bàn sang `occupied`, mở `TableHistory` và Tablet bàn (`table_01`) tự đồng bộ trong ≤ 4 giây để hiển thị lời chào khách hàng.
@@ -109,21 +121,21 @@ flutter run
 
 ## 5. Hướng phát triển Tuần 11–15
 
-| Tuần | Mục tiêu | Đầu việc chính | Phụ trách (MSSV) | Tiêu chí hoàn thành | Trạng thái |
+| Tuần | Mục tiêu | Đầu việc chính | Phụ trách (Mã TV) | Tiêu chí hoàn thành | Trạng thái |
 |:---:|---|---|---|---|:---:|
-| 11 | Chốt MVP & đồng bộ nộp bài | Rà soát toàn bộ 24 FR trên `lamsu-server` & `lamsu-app`, hoàn thiện báo cáo SRS/RTM, `submission.json` và script nạp dữ liệu synthetic mẫu | `202414207`, `20239696` | Hệ thống chạy trọn vẹn 3 kịch bản E2E, báo cáo & README đạt chuẩn CI | 🚧 |
-| 12 | Kiểm thử tự động & tích hợp | Viết unit/integration test cho các API lõi (`auth`, `table`, `order`, `dashboard`) và widget/BLoC test phía Flutter; lập báo cáo kiểm thử | `202414207`, `20239696` | Bao phủ ≥ 70% luồng nghiệp vụ chính, toàn bộ test pass | ⬜ |
-| 13 | Bảo mật, hiệu năng & tối ưu | Rà soát phân quyền RBAC/IDOR theo OWASP API Top 10, bổ sung index MongoDB, đo hiệu năng P95 (≤ 300ms CRUD, ≤ 1.5s Dashboard) và tối ưu đồng bộ bàn | `202414207`, `20239696` | 0 lỗi vượt quyền chéo chi nhánh, đạt chỉ số NFR-01 → NFR-10 | ⬜ |
-| 14 | Review chéo & code freeze | Chốt nhánh phát hành (code freeze), kiểm tra chéo giao diện đa thiết bị (Mobile/Tablet/Web), hoàn thiện sơ đồ C4 (C1–C2) và slide bảo vệ | `202414207`, `20239696` | Không còn lỗi nghiêm trọng (Critical/High), hoàn thiện slide & demo | ⬜ |
-| 15 | Nghiệm thu & bảo vệ | Đóng gói sản phẩm cuối kỳ, chuẩn bị kịch bản demo trực tiếp (Admin + Manager + Staff + Guest Tablet) và phản biện trước hội đồng | `202414207`, `20239696` | Nộp PR hợp lệ và bảo vệ đồ án đạt yêu cầu | ⬜ |
+| 11 | Chốt MVP & đồng bộ nộp bài | Rà soát toàn bộ 24 FR trên `lamsu-server` & `lamsu-app`, hoàn thiện báo cáo SRS/RTM, `submission.json` và dữ liệu mẫu synthetic | `173820_n50_tv1` | Hệ thống chạy trọn vẹn 3 kịch bản E2E, báo cáo & README đạt chuẩn CI | ✅ |
+| 12 | Kiểm thử & tích hợp | Kiểm thử các API lõi (`auth`, `table`, `order`, `dashboard`), nạp dữ liệu demo 4 vai trò trên bản triển khai | `173820_n50_tv1` | Toàn bộ luồng chính chạy ổn định với tài khoản demo | ✅ |
+| 13 | Bảo mật, hiệu năng & khảo sát | Rà soát phân quyền RBAC/IDOR, thu thập khảo sát ẩn danh người dùng (`n = 6`), đánh giá kết quả & phân tích cải tiến | `173820_n50_tv1` | 0 lỗi vượt quyền chéo chi nhánh, tổng hợp khảo sát & ưu tiên cải tiến | ✅ |
+| 14 | Review chéo & code freeze | Chốt nhánh phát hành, bổ sung dữ liệu mẫu sẵn trên bản web live cho giảng viên và nhóm review chéo | `173820_n50_tv1` | Thầy & nhóm review đăng nhập trực tiếp được cả 4 vai trò | ✅ |
+| 15 | Nghiệm thu & bảo vệ | Nộp PR hoàn chỉnh (`quan_ly_nha_hang_173820_n50`), nộp Phiếu đánh giá PDF trên Teams và chuẩn bị phản biện (`22–25/12`) | `173820_n50_tv1`, `173820_n50_tv2` | Bảo vệ và phản biện đạt yêu cầu | 🚧 |
 
 ## 6. Nhóm & tuân thủ
 
-- **Mã nhóm:** `173820_n50` (Lớp `173820`, Nhóm `50`) · **Thành viên:**
-  - `202414207` — Kiến trúc hệ thống, Backend API (`lamsu-server`), cơ sở dữ liệu MongoDB & phân tích yêu cầu
-  - `20239696` — Ứng dụng Flutter (`lamsu-app`), giao diện Guest Tablet / Dashboard, kiểm thử & tài liệu hóa
-- **Zero PII/PHI:** Xác nhận toàn bộ dữ liệu tài khoản, nhân sự, khách hàng và hóa đơn sử dụng trong tài liệu, demo và kiểm thử đều là dữ liệu giả lập (synthetic), không chứa thông tin cá nhân thực tế hay khóa bí mật.
-- **Công cụ AI đã dùng & phạm vi:** Sử dụng trợ lý AI hỗ trợ rà soát chuẩn hóa tài liệu kỹ thuật (SRS, ISO/IEC 25010, RTM), kiểm tra cấu trúc báo cáo và hỗ trợ gỡ lỗi mã nguồn; toàn bộ thiết kế nghiệp vụ, mã nguồn thực thi và kết quả kiểm chứng đều do thành viên nhóm tự thực hiện và chịu trách nhiệm.
+- **Mã nhóm:** `173820_n50` (Lớp `173820`, Nhóm `50`, Case study `CS-25`) · **Thành viên (mã ẩn danh — bảng đối chiếu MSSV đặt trong PDF nộp Teams):**
+  - `173820_n50_tv1` — Phụ trách toàn bộ kiến trúc hệ thống, Backend API (`lamsu-server`), cơ sở dữ liệu MongoDB, ứng dụng Flutter (`lamsu-app`), triển khai, kiểm thử & tài liệu hóa
+  - `173820_n50_tv2` — Thành viên đăng ký nhóm 50
+- **Zero PII/PHI:** Xác nhận không ghi MSSV thật, email cá nhân hay thông tin nhạy cảm lên repo công khai; toàn bộ dữ liệu tài khoản demo, nhân sự, khách hàng và hóa đơn là dữ liệu giả lập (synthetic).
+- **Công cụ AI đã dùng & phạm vi:** Sử dụng trợ lý AI hỗ trợ rà soát chuẩn hóa tài liệu kỹ thuật (SRS, ISO/IEC 25010, RTM), kiểm tra cấu trúc báo cáo và hỗ trợ gỡ lỗi triển khai; toàn bộ thiết kế nghiệp vụ, mã nguồn thực thi và kết quả kiểm chứng đều do nhóm tự kiểm tra và chịu trách nhiệm.
 - **Dữ liệu lớn (>10MB):** Không sử dụng bộ dữ liệu lớn; toàn bộ báo cáo và mã nguồn đều nhỏ hơn 10 MB.
 
 ## Cấu trúc thư mục bài nộp
